@@ -1,42 +1,35 @@
 name: Release Crates
-
-on:
-  push:
-    tags:
-      - 'v*'
-
 env:
   STORE_PATH: ''
-
 permissions:
   contents: write
   issues: write
   pull-requests: write
   id-token: write
   packages: write
-
 jobs:
   release:
     name: Release
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - uses: dtolnay/rust-toolchain@stable
+    - name: Install system dependencies
+      run: 'sudo apt update
 
-      - uses: dtolnay/rust-toolchain@stable
+        sudo apt install -y libwebkit2gtk-4.1-dev
 
-      - name: Install system dependencies
-        run: |
-          sudo apt update
-          sudo apt install -y libwebkit2gtk-4.1-dev
+        '
+    - name: Login to crates.io
+      run: 'echo ${{ secrets.CRATES_IO_API_TOKEN }} | cargo login
 
-      - name: Login to crates.io
-        run: |
-          echo ${{ secrets.CRATES_IO_API_TOKEN }} | cargo login
+        '
+    - name: Crates publish
+      run: 'cargo publish -p tauri-plugin-mcp
 
-      # TODO: cargo publish --workspace is still experimental
-      - name: Crates publish
-        run: |
-          cargo publish -p tauri-plugin-mcp
+        '
+'on':
+  workflow_dispatch: null
